@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Compare routed arm (gate + routed run) vs always-Haiku / always-Opus (017 raw rows, reused) + fresh Opus rerun."""
-import csv, os
+"""Compare routed arm (gate + routed run) vs always-Haiku / always-Opus (model-comparison raw rows, reused) + fresh Opus rerun."""
+import csv, os, sys
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 E = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = f"{E}/results"
@@ -15,17 +15,18 @@ def arm(rows, cond, add_gate=False):
     g = sum(float(gate[t]["gate_cost_usd"]) for t in tasks) if add_gate else 0.0
     return dict(solved=sum(rs[t]["passed"] == "True" for t in tasks), run=run, gate=g,
                 wall=sum(float(rs[t]["wall_s"]) for t in tasks) / len(tasks) + (sum(float(gate[t]["gate_wall_s"]) for t in tasks) / len(tasks) if add_gate else 0))
-arms = [("always-Haiku (017 haiku_medium, reused)", arm(old, "haiku_medium")),
+arms = [("always-Haiku (haiku_medium, reused)", arm(old, "haiku_medium")),
         ("routed: Haiku gate -> Haiku/Opus (new)", arm(new, "routed", True)),
-        ("always-Opus (017 opus_default, reused)", arm(old, "opus_default")),
+        ("always-Opus (opus_default, reused)", arm(old, "opus_default")),
         ("always-Opus rerun (new, drift check)", arm(new, "opus_default_rerun"))]
 n = len(tasks)
-with open(f"{R}/summary.csv", "w") as f:
-    w = csv.writer(f); w.writerow(["arm", "n", "solved", "run_cost", "gate_cost", "total_cost", "cost_per_task", "cost_per_solved", "wall_per_task_s"])
-    for name, a in arms:
-        tot = a["run"] + a["gate"]
-        w.writerow([name, n, a["solved"], round(a["run"], 4), round(a["gate"], 4), round(tot, 4), round(tot / n, 5), round(tot / max(a["solved"], 1), 5), round(a["wall"], 1)])
-        print(f"{name:45s} {a['solved']}/{n}  run ${a['run']:.4f} gate ${a['gate']:.4f} total ${tot:.4f}  per-task ${tot/n:.4f}  wall {a['wall']:.1f}s")
+if "--figure-only" not in sys.argv:
+    with open(f"{R}/summary.csv", "w") as f:
+        w = csv.writer(f); w.writerow(["arm", "n", "solved", "run_cost", "gate_cost", "total_cost", "cost_per_task", "cost_per_solved", "wall_per_task_s"])
+        for name, a in arms:
+            tot = a["run"] + a["gate"]
+            w.writerow([name, n, a["solved"], round(a["run"], 4), round(a["gate"], 4), round(tot, 4), round(tot / n, 5), round(tot / max(a["solved"], 1), 5), round(a["wall"], 1)])
+            print(f"{name:45s} {a['solved']}/{n}  run ${a['run']:.4f} gate ${a['gate']:.4f} total ${tot:.4f}  per-task ${tot/n:.4f}  wall {a['wall']:.1f}s")
 print("routes:", {t: gate[t]["label"] for t in tasks})
 # chart: $ per task, log x so the 30x gap and the gate overhead are both visible
 fig, ax = plt.subplots(figsize=(8, 3.6), dpi=150)
@@ -39,7 +40,7 @@ for i, (l, v) in enumerate(zip(labels, vals)):
     ax.text(v * 1.08, i, f"\\${v:.4f}/task · {a['solved']}/{n} pass{extra}", va="center", fontsize=8, color="#0b0b0b")
 ax.set_xscale("log"); ax.set_xlim(1e-3, 2)
 ax.set_xlabel("API-equivalent est. $ per task (log scale)", color="#52514e", fontsize=9)
-ax.set_title("#061 Haiku routing gate on 017's 10 tasks: gate said EASY 10/10", fontsize=10, loc="left", color="#0b0b0b")
+ax.set_title("Haiku routing gate on 10 tasks: gate said EASY 10/10", fontsize=10, loc="left", color="#0b0b0b")
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 ax.tick_params(labelsize=8, colors="#52514e"); ax.grid(axis="x", color="#e6e5e0", lw=0.6); ax.set_axisbelow(True)
 plt.tight_layout(); plt.savefig(f"{R}/chart.png", facecolor=fig.get_facecolor())

@@ -1,5 +1,5 @@
-# model-routing-gate
+# Model routing gate
 
-Experiment arms in this repo. Each folder has its own README, code, raw results, chart and verdict.
+Independent studies of model routing, each with its own methods, results and verdict.
 
-- [`061-claude-routing-gate`](061-claude-routing-gate/) #061 Haiku-or-Opus routing gate (Claude Code CLI)
+- [Haiku-or-Opus routing gate](claude-routing-gate/)
