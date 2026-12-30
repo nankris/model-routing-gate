@@ -1,0 +1,30 @@
+{
+  "script": "a88d7c1defe2f8940c07011ca80db27669fe8ec596633713dd4ec9603aaa8cc2",
+  "dataset": "1fb76d3b2f7b2364de731b1934f0dad62f0920ce954b6568536e34417e218d8e",
+  "models": {
+    "small": [
+      "Qwen/Qwen3-1.7B",
+      "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    ],
+    "strong": [
+      "Qwen/Qwen3-14B",
+      "40c069824f4251a91eefaf281ebe4c544efd3e18"
+    ]
+  },
+  "mock": false,
+  "quantization": "NF4 double FP16",
+  "temperature": 0,
+  "do_sample": false,
+  "thinking_budget": 0,
+  "max_new_tokens": 1024,
+  "classifier_tokens": 8,
+  "router_a": "You are a routing gate. Without solving the problem, decide whether a small\nmodel can solve it reliably (EASY) or a stronger model is needed (HARD).\nReply with exactly one word: EASY or HARD.\n\n{problem}",
+  "router_b_and_both_solvers": "Solve the math problem below. Show concise work. End with exactly two lines.\nReplace VALUE with the exact scalar answer, without units, using integers,\ndecimals, fractions, sqrt or pi. Replace N with your estimated probability\nin integer percent (0 to 100) that your answer is correct.\nAnswer: \\boxed{VALUE}\nConfidence: N\n\nProblem:\n{problem}",
+  "accept_at": 80,
+  "invalid_route": "strong",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "bnb": "0.51.0",
+  "accelerate": "1.16.0"
+}
